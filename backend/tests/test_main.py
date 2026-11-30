@@ -313,3 +313,29 @@ class TestCompressionEngine:
         assert result3.content_type == ContentType.MARKDOWN
         # Conservative should not increase content length
         assert len(result3.compressed_content) <= len(markdown_content)
+    def test_conservative_json(self):
+        """Test CONSERVATIVE algorithm with JSON content type."""
+        engine = CompressionEngine()
+        from app.models.compression import ContentType, CompressionRequest, CompressionAlgorithm
+
+        # Test content with extra whitespace
+        content = '{\n  "key": "value",\n  "nested": {\n    "a": 1\n  }\n}'
+
+        # CONSERVATIVE should minify JSON when preserve_structure is True
+        request = CompressionRequest(
+            content=content,
+            content_type=ContentType.JSON,
+            algorithm=CompressionAlgorithm.CONSERVATIVE,
+        )
+        result = engine.compress(request)
+        assert result.content_type == ContentType.JSON
+        assert result.compressed_tokens < result.original_tokens
+        assert result.reduction_percentage > 0
+        # Should be minified JSON (compact format)
+        assert ":" in result.compressed_content and "," in result.compressed_content
+
+        # Verify it's valid JSON
+        import json
+        parsed = json.loads(result.compressed_content)
+        assert parsed["key"] == "value"
+        assert parsed["nested"]["a"] == 1

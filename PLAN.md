@@ -24,12 +24,16 @@ Tests: `backend/tests/test_main.py`, `frontend/src/test/app.test.tsx`
 
 ### compression-core — Core Compression Engine
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Deterministic compression algorithms for text, JSON, logs, code
 - Token estimation and reduction metrics
 - No LLM dependency for core compression
+
+Implementation: `backend/app/services/compression.py`, `backend/app/models/compression.py`, `backend/app/api/compression.py`
+
+Tests: `tests/test_main.py::TestCompressionEngine::test_conservative_json`
 
 ### api-endpoints — REST API for Compression Operations
 
