@@ -49,14 +49,20 @@
     {
       "id": "compression-core",
       "title": "Core Compression Engine",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Deterministic compression algorithms for text, JSON, logs, code",
         "Token estimation and reduction metrics",
         "No LLM dependency for core compression"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/services/compression.py",
+        "backend/app/models/compression.py",
+        "backend/app/api/compression.py"
+      ],
+      "tests": [
+        "tests/test_main.py::TestCompressionEngine::test_conservative_json"
+      ]
     },
     {
       "id": "api-endpoints",
