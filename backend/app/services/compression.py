@@ -272,8 +272,20 @@ class CompressionEngine:
         return a_words == b_words and len(a_words) >= word_count
 
     def _compress_conservative(self, content: str, content_type: ContentType, preserve_structure: bool = True) -> str:
-        """Conservative compression: trim whitespace only."""
-        return self._trim_whitespace(content)
+        """Conservative compression: minimal type-appropriate optimization."""
+        if preserve_structure:
+            if content_type == ContentType.JSON:
+                content = self._minify_json(content)
+            elif content_type == ContentType.CODE:
+                content = self._minify_code(content)
+            elif content_type == ContentType.LOG:
+                content = self._log_summarize(content)
+            elif content_type == ContentType.MARKDOWN:
+                # Remove markdown headers and trim whitespace
+                content = self._remove_comments(content, ContentType.MARKDOWN)
+                content = self._trim_whitespace(content)
+        content = self._trim_whitespace(content)
+        return content
 
     def _compress_balanced(self, content: str, content_type: ContentType, preserve_structure: bool = True) -> str:
         """Balanced compression: type-appropriate optimization."""
