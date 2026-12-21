@@ -24,7 +24,7 @@ Tests: `backend/tests/test_main.py`, `frontend/src/test/app.test.tsx`
 
 ### compression-core — Core Compression Engine
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Deterministic compression algorithms for text, JSON, logs, code

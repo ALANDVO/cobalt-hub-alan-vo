@@ -49,7 +49,7 @@
     {
       "id": "compression-core",
       "title": "Core Compression Engine",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Deterministic compression algorithms for text, JSON, logs, code",
         "Token estimation and reduction metrics",
