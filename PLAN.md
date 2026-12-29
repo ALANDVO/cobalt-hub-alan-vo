@@ -37,13 +37,17 @@ Tests: `tests/test_main.py::TestCompressionEngine::test_conservative_json`
 
 ### api-endpoints — REST API for Compression Operations
 
-Status: planned
+Status: done
 
 Acceptance:
 - POST /api/compress - compress content
 - POST /api/estimate - estimate tokens
 - GET /api/history - compression history with pagination
 - Authentication required for all endpoints
+
+Implementation: `backend/app/api/compression.py`
+
+Tests: `tests/test_main.py::TestCompressionAPI::test_compress_conservative_json`, `tests/test_main.py::TestCompressionAPI::test_compress_trim_whitespace`, `tests/test_main.py::TestCompressionAPI::test_compress_estimate`
 
 ### auth-oidc — OIDC Authentication with Keycloak
 
