@@ -339,3 +339,66 @@ class TestCompressionEngine:
         parsed = json.loads(result.compressed_content)
         assert parsed["key"] == "value"
         assert parsed["nested"]["a"] == 1
+
+
+class TestCompressionAPI:
+    """Test compression API endpoints."""
+    
+    @pytest.mark.asyncio
+    async def test_compress_conservative_json(self, client: AsyncClient, auth_headers: dict):
+        """Test POST /api/compress with CONSERVATIVE algorithm on JSON content."""
+        response = await client.post(
+            "/api/compress/compress",
+            json={
+                "content": '{"key": "value", "nested": {"a": 1}}',
+                "content_type": "json",
+                "algorithm": "conservative",
+                "preserve_structure": True,
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["content_type"] == "json"
+        assert data["compressed_tokens"] < data["original_tokens"]
+        assert data["reduction_percentage"] > 0
+        # Should be minified JSON
+        assert ":" in data["compressed_content"] and "," in data["compressed_content"]
+        # Verify it's valid JSON
+        import json
+        parsed = json.loads(data["compressed_content"])
+        assert parsed["key"] == "value"
+        assert parsed["nested"]["a"] == 1
+    
+    @pytest.mark.asyncio
+    async def test_compress_trim_whitespace(self, client: AsyncClient, auth_headers: dict):
+        """Test POST /api/compress with TRIM_WHITESPACE algorithm on text content."""
+        response = await client.post(
+            "/api/compress/compress",
+            json={
+                "content": "  hello world\n  test  ",
+                "content_type": "text",
+                "algorithm": "trim_whitespace",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["compressed_tokens"] <= data["original_tokens"]
+        assert data["reduction_percentage"] >= 0
+    
+    @pytest.mark.asyncio
+    async def test_compress_estimate(self, client: AsyncClient, auth_headers: dict):
+        """Test POST /api/estimate endpoint."""
+        response = await client.post(
+            "/api/compress/estimate",
+            json={
+                "content": '{"key": "value"}',
+                "model": "gpt-4o",
+            },
+            headers=auth_headers,
+        )
+        assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+        data = response.json()
+        assert data["estimated_tokens"] > 0
+        assert data["character_count"] > 0

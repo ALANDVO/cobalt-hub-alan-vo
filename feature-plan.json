@@ -67,15 +67,21 @@
     {
       "id": "api-endpoints",
       "title": "REST API for Compression Operations",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "POST /api/compress - compress content",
         "POST /api/estimate - estimate tokens",
         "GET /api/history - compression history with pagination",
         "Authentication required for all endpoints"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/compression.py"
+      ],
+      "tests": [
+        "tests/test_main.py::TestCompressionAPI::test_compress_conservative_json",
+        "tests/test_main.py::TestCompressionAPI::test_compress_trim_whitespace",
+        "tests/test_main.py::TestCompressionAPI::test_compress_estimate"
+      ]
     },
     {
       "id": "auth-oidc",
